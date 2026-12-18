@@ -84,6 +84,11 @@ resource "vault_kv_secret_v2" "booklib_api" {
   data_json = jsonencode({
     password = random_password.api_password.result
   })
+
+  # Seeded once; booklib/scripts rotate it afterwards (make rotate-demo).
+  lifecycle {
+    ignore_changes = [data_json]
+  }
 }
 
 resource "vault_kv_secret_v2" "booklib_api_auth" {
@@ -93,6 +98,11 @@ resource "vault_kv_secret_v2" "booklib_api_auth" {
   data_json = jsonencode({
     password = random_password.api_auth_password.result
   })
+
+  # Seeded once; booklib/scripts rotate it afterwards (make rotate-demo).
+  lifecycle {
+    ignore_changes = [data_json]
+  }
 }
 
 # ── booklib policy ─────────────────────────────────────────────────────────────

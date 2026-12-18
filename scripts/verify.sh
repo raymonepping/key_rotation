@@ -122,6 +122,14 @@ check "24  frontend serves index.html at :$web_port" [ "$idx" -ge 1 ]
 demo2=$(curl -sfk "https://127.0.0.1:$web_port/api/demo-state" 2>/dev/null || echo '{}')
 check "25  frontend proxies /api/demo-state → booklib" jq -e '.ok' <<<"$demo2"
 
+# 26
+check "26  no one-shot init container left behind" bash -c "! podman ps -a --filter name='^krot-.*volume-init\$' --format '{{.Names}}' | grep . >/dev/null"
+
+# 27-28: a rotator whose own credential is rejected rotates nothing (make agents-recover)
+rotator_login='t=$(vault write -field=token auth/approle/login role_id="$(cat /run/rotator/role-id)" secret_id="$(cat /run/rotator/secret-id)" 2>/dev/null) && VAULT_TOKEN=$t vault token revoke -self >/dev/null 2>&1'
+check "27  seal rotator can log in" podman exec krot-seal-rotator sh -c "$rotator_login"
+check "28  app rotator can log in" podman exec krot-rotator sh -c "$rotator_login"
+
 echo
 echo "verify: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

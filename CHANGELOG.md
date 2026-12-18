@@ -4,6 +4,14 @@ All notable changes to this project will be documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- `make up` removes the finished `volume-init` containers (seal and app) after a successful start; `make verify` check 26 fails if one is left behind.
+- `make tf-plan-all` stays clean after `make rotate-demo`: Terraform seeds `booklib/api` and `booklib/api-auth` once and ignores later value changes.
+- `make verify` checks 27 and 28 fail when a rotator cannot log in with its own credential (fix: `make agents-recover`); before, verify stayed green while nothing could rotate.
+- Both Vault nodes bound AppRole user lockout to 30 s (`user_lockout "approle"`): with the default 15 minutes, a rotator retrying a rejected credential locked itself out after `make agents-recover` had already re-issued it.
+- `make rotation-test` probes `/api/secret`, which reads KV live with the agent's token: `/health` only reports that a token file exists and `/api/status` serves cached keys, so "the API fails while its token is dead" could never pass.
+
 ### Changed — modernisation to Podman + Durin pattern
 
 **Infrastructure**

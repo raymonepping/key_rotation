@@ -26,12 +26,13 @@ agent_token_ok() { podman exec krot-vault-agent sh -c 'VAULT_TOKEN=$(cat "$TOKEN
 agent_accessor()  { podman exec krot-vault-agent sh -c 'VAULT_TOKEN=$(cat "$TOKEN_FILE") vault token lookup -format=json' | jq -r .data.accessor; }
 secret_accessor() { podman exec krot-rotator cat "$META" | jq -r .secret_id_accessor; }
 restarts()        { podman inspect krot-vault-agent --format '{{.RestartCount}}'; }
-api_works()       { curl -sfk "$web/health" | jq -e '.ok' >/dev/null 2>&1; }
+# /health only reports a token file and /api/status serves cached keys; /api/secret reads KV live.
+api_works()       { curl -sfk "$web/api/secret" | jq -e '.version > 0' >/dev/null 2>&1; }
 accessor_dead()   { ! vault write auth/approle/role/$ROLE/secret-id-accessor/lookup secret_id_accessor="$1" >/dev/null 2>&1; }
 
 vault_node vault-1
 vault_root vault
-api_works && ok "baseline: the API responds to /health" || bad "baseline: the API responds to /health"
+api_works && ok "baseline: the API reads KV (/api/secret)" || bad "baseline: the API reads KV (/api/secret)"
 
 echo
 echo "1. The agent's token is revoked"

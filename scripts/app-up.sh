@@ -15,6 +15,7 @@ for t in booklib frontend; do
 done
 
 "$KROT_ROOT/scripts/compose.sh" app up -d
+"$KROT_ROOT/scripts/compose.sh" app rm -f volume-init >/dev/null # finished one-shot; a failed start keeps it, with its logs
 echo "app-up: stack started"
 echo "  UI:    https://127.0.0.1:$(krot_conf KROT_PORT_WEB)/"
 echo "  API:   http://127.0.0.1:$(krot_conf KROT_PORT_API)/health"

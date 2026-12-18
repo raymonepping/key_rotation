@@ -31,3 +31,13 @@ storage "raft" {
 }
 
 log_level = "warn"
+
+# AppRole user lockout, bounded. Vault's default locks a role-id for 15
+# minutes after 5 failed logins, so a rotator retrying a rejected credential
+# every 30s locks itself out long after `make agents-recover` re-issued it
+# (2026-12-18). Secret-ids are random UUIDs; 30s still stops guessing.
+user_lockout "approle" {
+  lockout_threshold     = 5
+  lockout_duration      = "30s"
+  lockout_counter_reset = "30s"
+}
